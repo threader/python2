@@ -1913,6 +1913,7 @@ accum(const char* tag, PyObject *sofar, PyObject *num, PyObject *factor,
         Py_DECREF(sum);
         Py_DECREF(x);
         *leftover += fracpart;
+        assert(y == NULL || _PyAnyInt_CheckExact(y));
         return y;
     }
 
