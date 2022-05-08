@@ -68,8 +68,8 @@ NT_OFFSET = 256
 #--end constants--
 
 tok_name = {}
-for _name, _value in globals().items():
-    if type(_value) is type(0):
+for _name, _value in list(globals().items()):
+    if isinstance(_value, int):
         tok_name[_value] = _name
 
 
