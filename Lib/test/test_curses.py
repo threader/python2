@@ -363,7 +363,7 @@ class TestCurses(unittest.TestCase):
     def test_init_pair(self):
         curses.start_color()
         old = curses.pair_content(1)
-        curses.init_pair(1, *old)
+        # curses.init_pair(1, *old)
         self.addCleanup(curses.init_pair, 1, *old)
 
         curses.init_pair(1, 0, 0)

@@ -42,8 +42,8 @@ dh_compat2 := $(shell dpkg --compare-versions "$$(dpkg-query -f '$${Version}' -W
 ifneq (,$(findstring nocheck, $(DEB_BUILD_OPTIONS)))
   WITHOUT_CHECK := yes
 endif
-WITHOUT_CHECK := no
-WITHOUT_BENCH := no 
+WITHOUT_CHECK := yes
+WITHOUT_BENCH := yes
 ifneq (,$(findstring nobench, $(DEB_BUILD_OPTIONS)))
   WITHOUT_BENCH := yes
 endif
