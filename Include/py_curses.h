@@ -60,7 +60,7 @@
 #  include <curses.h>
 #endif
 
-#ifdef HAVE_NCURSES_H || NCURSES_VERSION
+#if defined(HAVE_NCURSES_H) || defined(NCURSES_VERSION)
 /* configure was checking <curses.h>, but we will
    use <ncurses.h>, which has some or all these features. */
 #if !defined(WINDOW_HAS_FLAGS) && \
