@@ -4676,6 +4676,12 @@ then
   [Define if you have struct stat.st_mtimensec])
 fi
 
+dnl check for ncursesw/ncurses and panelw/panel
+dnl NOTE: old curses is not detected.
+dnl have_curses=[no, yes]
+dnl have_panel=[no, yes]
+have_curses=no
+have_panel=no
 
 dnl PY_CHECK_CURSES(LIBCURSES, LIBPANEL)
 dnl Sets 'have_curses' and 'have_panel'.
@@ -4745,6 +4751,26 @@ AC_DEFUN([_CURSES_INCLUDES],dnl
 #endif
 ])
 
+AS_IF([test "have_curses" != "no"], [
+dnl remove _XOPEN_SOURCE macro from curses cflags. pyconfig.h sets
+dnl the macro to 700.
+CURSES_CFLAGS=$(echo $CURSES_CFLAGS | sed 's/-D_XOPEN_SOURCE=600//g')
+])
+
+AS_VAR_IF([ac_sys_system], [Darwin], [
+  dnl On macOS, there is no separate /usr/lib/libncursesw nor libpanelw.
+  dnl System-supplied ncurses combines libncurses/libpanel and supports wide
+  dnl characters, so we can use it like ncursesw.
+  dnl If a locally-supplied version of libncursesw is found, we will use that.
+  dnl There should also be a libpanelw.
+  dnl _XOPEN_SOURCE defines are usually excluded for macOS, but we need
+  dnl _XOPEN_SOURCE_EXTENDED here for ncurses wide char support.
+
+  AS_VAR_APPEND([CURSES_CFLAGS], [" -D_XOPEN_SOURCE_EXTENDED=1"])
+])
+
+dnl pyconfig.h defines _XOPEN_SOURCE=700
+PANEL_CFLAGS=$(echo $PANEL_CFLAGS | sed 's/-D_XOPEN_SOURCE=600//g')
 
 # On Solaris, term.h requires curses.h
 AC_CHECK_HEADERS([term.h], [], [], _CURSES_INCLUDES)
@@ -4773,8 +4799,6 @@ fi
 AC_MSG_CHECKING(whether WINDOW has _flags)
 AC_CACHE_VAL(ac_cv_window_has_flags,
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM(_CURSES_INCLUDES, [[
-  #define NCURSES_OPAQUE 0
-  #include <curses.h>
   WINDOW *w;
   w->_flags = 0;
 ]])],
