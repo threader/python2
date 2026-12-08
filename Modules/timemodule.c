@@ -3,18 +3,9 @@
 #include "Python.h"
 #include "structseq.h"
 #include "pytime.h"
+#include "timefuncs.h"
 
-#ifdef __APPLE__
-#if defined(HAVE_GETTIMEOFDAY) && defined(HAVE_FTIME)
-  /*
-   * floattime falls back to ftime when getttimeofday fails because the latter
-   * might fail on some platforms. This fallback is unwanted on MacOSX because
-   * that makes it impossible to use a binary build on OSX 10.4 on earlier
-   * releases of the OS. Therefore claim we don't support ftime.
-   */
-# undef HAVE_FTIME
-#endif
-#endif
+#define TZNAME_ENCODING "utf-8"
 
 #include <ctype.h>
 
@@ -33,13 +24,6 @@
 #ifdef QUICKWIN
 #include <io.h>
 #endif
-
-#ifdef HAVE_FTIME
-#include <sys/timeb.h>
-#if !defined(MS_WINDOWS) && !defined(PYOS_OS2)
-extern int ftime(struct timeb *);
-#endif /* MS_WINDOWS */
-#endif /* HAVE_FTIME */
 
 #if defined(__WATCOMC__) && !defined(__QNX__)
 #include <i86.h>
